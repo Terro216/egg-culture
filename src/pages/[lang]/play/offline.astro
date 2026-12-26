@@ -1,0 +1,6 @@
+---
+import RoadPage from "../../../features/EggRoad/RoadPage.astro";
+export function getStaticPaths() { return [{ params: { lang: "ru" } }, { params: { lang: "en" } }]; }
+const lang = Astro.params.lang === "en" ? "en" : "ru";
+---
+<RoadPage lang={lang} offline />

@@ -18,7 +18,7 @@ self.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   // Accounts, profiles and records always go to the network, never to a cache.
-  const path = request.mode === 'navigate' && url.pathname === scope ? scope : url.pathname;
+  const path = request.mode === 'navigate' && url.pathname === scope ? scope + 'offline/' : url.pathname;
   if (!assets.has(path)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName), saved = await cache.match(path);

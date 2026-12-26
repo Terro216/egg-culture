@@ -2,12 +2,15 @@
 import Layout from "@app/layouts/Layout.astro";
 import EggUntangle from "@features/EggUntangle/EggUntangle";
 import { getLangFromUrl } from "@shared/i18n/utils";
-export function getStaticPaths() { return [{ params: { lang: "ru" } }, { params: { lang: "en" } }]; }
+import { contextualShare } from "../../server/socialMetadata.ts";
+export const prerender = false;
+if (Astro.params.lang !== "ru" && Astro.params.lang !== "en") return new Response("Not found", { status: 404 });
 const lang = getLangFromUrl(Astro.url), ru = lang === "ru";
+const share = contextualShare("untangle", lang, Astro.url.searchParams);
 const title = ru ? "Халазы судьбы" : "Chalazae of Fate";
 const description = ru ? "Распутайте белковые нити и верните кладке Яй Ци. 24 сюжетных уровня, хардмод с обменом местами, кладка дня, вызовы по сиду и достижения адепта." : "Untangle the albumen threads and restore the clutch’s Egg Qi. 24 story levels, fixed-position hardmode, daily clutches, seed challenges and adept achievements.";
 ---
-<Layout title={`${title} | Egg Culture`} description={description} lang={lang}>
+<Layout title={`${share.card.title} | Egg Culture`} description={share.card.description} lang={lang} canonicalPath={share.canonicalPath} ogImage={share.image} ogImageAlt={share.card.title} ogImageWidth={1200} ogImageHeight={630} ogImageType="image/png">
   <main class="untangle-page container">
     <h1 class="untangle-page-title">{ru ? "Испытания формы" : "Trials of Form"}</h1>
     <EggUntangle client:load lang={lang} />

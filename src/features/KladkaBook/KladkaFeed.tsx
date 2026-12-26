@@ -63,9 +63,9 @@ export default function KladkaFeed({ lang, initialPosts, initialReactions }: { l
           <span className="kladka-post-meta">
             {post.visibility === "adepts" && <span className="kladka-post-visibility">{ru ? "Только адептам" : "Adepts only"}</span>}
             {!locked && !post.locked && post.style && <span>{post.style}</span>}
-            <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleDateString(ru ? "ru-RU" : "en-GB", {
+            <a href={post.visibility === "public" && !locked ? `/${lang}/kladka/${post.id}/` : `#entry-${post.id}`} aria-label={ru ? "Ссылка на запись" : "Link to entry"}><time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleDateString(ru ? "ru-RU" : "en-GB", {
               day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Moscow",
-            })}</time>
+            })}</time></a>
           </span>
         </header>
         {locked ? <div className="kladka-entry-gate">

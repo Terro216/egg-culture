@@ -1,5 +1,6 @@
 ---
 import Commission from "../../features/Commission/Commission";
+import { sectionCard, socialImagePath } from "../../shared/social.ts";
 export const prerender = false;
 const { lang } = Astro.params;
 if (lang !== "ru" && lang !== "en") return new Response("Not found", { status: 404 });
@@ -7,6 +8,9 @@ Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
 Astro.response.headers.set("Cache-Control", "private, no-store");
 Astro.response.headers.set("Referrer-Policy", "same-origin");
 const title = lang === "ru" ? "Комиссия по форме — Яичная Культура" : "The Form Commission — Egg Culture";
+const card = sectionCard("commission", lang)!;
+const canonical = new URL(`/${lang}/commission/`, Astro.site ?? Astro.url).href;
+const image = new URL(socialImagePath("commission", lang), Astro.site ?? Astro.url).href;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -17,6 +21,24 @@ const title = lang === "ru" ? "Комиссия по форме — Яичная
     <meta name="theme-color" content="#e9e1d1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <meta name="description" content={card.description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={card.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Egg Culture" />
+    <meta property="og:locale" content={lang === "ru" ? "ru_RU" : "en_US"} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={card.title} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={card.description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={card.title} />
   </head>
   <body>
     <Commission client:load lang={lang} />

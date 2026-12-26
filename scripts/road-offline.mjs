@@ -26,7 +26,9 @@ export async function buildRoadOffline(root) {
       await visit(path);
     }
   }
-  await visit('/ru/play/'); await visit('/en/play/');
+  // The public route is SSR so shared roads have their own metadata. Keep a
+  // separately prerendered shell for the exact same offline game and asset graph.
+  await visit('/ru/play/offline/'); await visit('/en/play/offline/');
   for (const [path, body] of [...found]) if (/\/_astro\/track\.worker[-.].*\.js$/.test(path)) {
     for (const lang of ['ru', 'en']) {
       const scoped = `/${lang}/play/${basename(path)}`;

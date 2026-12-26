@@ -1,0 +1,40 @@
+---
+import Layout from "../../../app/layouts/Layout.astro";
+import { getPost } from "../../../shared/utils/kladkaStore.ts";
+import { publicKladkaCard } from "../../../server/socialMetadata.ts";
+import { socialImagePath } from "../../../shared/social.ts";
+import "../../../features/KladkaBook/KladkaFeed.css";
+
+export const prerender = false;
+const { lang, id } = Astro.params;
+if (lang !== "ru" && lang !== "en") return new Response("Not found", { status: 404 });
+const ru = lang === "ru";
+let post = null, unavailable = false;
+try { if (id && /^[a-f0-9-]{1,64}$/.test(id)) post = await getPost(id); }
+catch { unavailable = true; }
+const share = publicKladkaCard(post, lang);
+if (!share) { post = null; Astro.response.status = unavailable ? 503 : 404; }
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+const title = share?.title ?? (ru ? "Запись недоступна" : "Entry unavailable");
+const photo = post?.image ? `/api/kladka-image?id=${encodeURIComponent(post.id)}&v=2` : undefined;
+---
+<Layout title={`${title} | Egg Culture`} description={share?.description} lang={lang} noindex
+  ogType={share ? "article" : "website"}
+  ogImage={share ? photo ?? socialImagePath("kladka", lang, { id: post!.id }) : undefined}
+  ogImageAlt={share?.title} ogImageType={photo ? post!.image!.type : "image/png"}
+  ogImageWidth={photo ? undefined : 1200} ogImageHeight={photo ? undefined : 630}>
+  <section class="container entry-page flex-col gap-lg">
+    <h1>{title}</h1>
+    {post && share ? <article class="kladka-post">
+      <header class="kladka-post-head">
+        <span class="kladka-post-name">{post.name}</span>
+        <span class="kladka-post-meta">{post.style && <span>{post.style}</span>}<time datetime={post.createdAt}>{share.detail}</time></span>
+      </header>
+      {photo && <img class="kladka-post-image" src={photo} alt={ru ? "Фотография к записи" : "Entry photograph"} />}
+      {post.text && <p class="kladka-post-text">{post.text}</p>}
+    </article> : <p>{ru ? "Запись не опубликована для всех или больше недоступна." : "This entry is not public or is no longer available."}</p>}
+    <a class="btn btn-link" href={`/${lang}/kladka/${post ? `#entry-${post.id}` : ""}`}>{ru ? "Открыть Книгу Кладки" : "Open the Book of the Clutch"}</a>
+  </section>
+</Layout>
+<style>.entry-page { max-width: 820px; padding-block: 3rem 4rem; } h1 { overflow-wrap: anywhere; }</style>

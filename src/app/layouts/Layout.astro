@@ -4,6 +4,7 @@ import "@app/styles/buttons.css";
 import Header from "@widgets/Header/Header.astro";
 import Footer from "@widgets/Footer/Footer.astro";
 import AchievementToasts from "@features/Portal/AchievementToasts";
+import { sectionCard, sectionForPath, socialImagePath } from "../../shared/social.ts";
 
 interface Props {
   title: string;
@@ -23,15 +24,19 @@ interface Props {
   gameApp?: boolean;
 }
 
+const fallbackLang = Astro.props.lang === "en" ? "en" : "ru";
+const fallbackSection = sectionForPath(Astro.url.pathname);
+const fallback = sectionCard(fallbackSection, fallbackLang)!;
+const generatedImage = !Astro.props.ogImage;
 const {
   title,
   lang = "ru",
-  description,
-  ogImage,
+  description = fallback.description,
+  ogImage = socialImagePath(fallbackSection, fallbackLang),
   ogImageAlt = title,
-  ogImageWidth,
-  ogImageHeight,
-  ogImageType,
+  ogImageWidth = generatedImage ? 1200 : undefined,
+  ogImageHeight = generatedImage ? 630 : undefined,
+  ogImageType = generatedImage ? "image/png" : undefined,
   ogType = "website",
   canonicalPath = Astro.url.pathname,
   noindex = false,
